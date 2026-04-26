@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تفاصيل الانتخاب — لوحة الإدارة | جامعة دمياط</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='assets/css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      .form-control.error {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+      }
+      .election-hero {
+        background: linear-gradient(
+          135deg,
+          var(--primary-dark),
+          var(--primary)
+        );
+        border-radius: var(--radius);
+        padding: 28px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .election-hero::after {
+        content: "🗳";
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 5rem;
+        opacity: 0.06;
+        pointer-events: none;
+      }
+      .election-hero h1 {
+        color: #fff;
+        font-size: 1.4rem;
+        margin-bottom: 8px;
+      }
+      .election-hero p {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.88rem;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 24px;
+        align-items: start;
+      }
+      .candidates-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .candidate-row {
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.2s;
+      }
+      .candidate-row:hover {
+        border-color: rgba(36, 86, 164, 0.25);
+        box-shadow: var(--shadow-sm);
+      }
+      .candidate-row .candidate-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+        flex-shrink: 0;
+      }
+      .candidate-row .cand-info {
+        flex: 1;
+      }
+      .candidate-row .cand-info h4 {
+        font-size: 0.9rem;
+        margin-bottom: 2px;
+      }
+      .candidate-row .cand-info p {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+      @media (max-width: 860px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+
+    <div class="app-shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="sb-logo">
+            <img
+              src="{{ url_for('static', filename='assets/images/du-logo.png') }}"
+              alt="جامعة دمياط"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="initials" style="display: none">جد</span>
+          </div>
+          <div class="sb-text">
+            <h3>جامعة دمياط</h3>
+            <span>لوحة الإدارة</span>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <span class="nav-section-label">الإدارة</span>
+          <a href="/admin/dashboard" class="nav-item"
+            ><span class="nav-icon"><i class="fas fa-chart-pie"></i></span> لوحة
+            التحكم</a
+          >
+          <a href="/admin/elections" class="nav-item active"
+            ><span class="nav-icon"><i class="fas fa-list-ul"></i></span>
+            الانتخابات الحالية</a
+          >
+          <a href="/admin/create-election" class="nav-item"
+            ><span class="nav-icon"><i class="fas fa-plus-circle"></i></span>
+            إنشاء انتخاب</a
+          >
+          <span class="nav-section-label" style="margin-top: 8px"
+            >الإعدادات</span
+          >
+          <a href="#" class="nav-item"
+            ><span class="nav-icon"><i class="fas fa-cog"></i></span>
+            الإعدادات</a
+          >
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <div
+              class="user-avatar"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  var(--accent),
+                  var(--accent-light)
+                );
+              "
+            >
+              <span data-user-initial>أ</span>
+            </div>
+            <div class="user-info">
+              <div class="user-name" data-user-name>المسؤول</div>
+              <div class="user-role">مسؤول النظام</div>
+            </div>
+            <button class="logout-btn" data-action="logout">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-title">
+              <h2 id="pageTitleText">تفاصيل الانتخاب</h2>
+              <p>إدارة الانتخاب والمرشحين</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <a href="/admin/elections" class="btn btn-outline btn-sm">
+              <i class="fas fa-arrow-right"></i> قائمة الانتخابات
+            </a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <!-- Breadcrumb -->
+          <div class="breadcrumb animate-fade">
+            <a href="/admin/dashboard"><i class="fas fa-home"></i> الرئيسية</a>
+            <span class="sep">/</span>
+            <a href="/admin/elections">الانتخابات</a>
+            <span class="sep">/</span>
+            <span>التفاصيل</span>
+          </div>
+
+          <!-- Hero -->
+          <div class="election-hero animate-slide">
+            <span class="badge badge-active">{{ election['status'] }}</span>
+            <h1 style="margin-top: 10px">{{ election['title'] }}</h1>
+            <p>—</p>
+            <div class="info-grid" style="margin-top: 20px">
+              <div class="info-item">
+                <div
+                  class="info-label"
+                  style="color: rgba(255, 255, 255, 0.45)"
+                >
+                  تاريخ البدء
+                </div>
+                <div
+                  class="info-value"
+                  style="color: #fff"
+                  id="electionStartDisplay"
+                >
+                  {{ election['start_date'] }}
+                </div>
+              </div>
+              <div class="info-item">
+                <div
+                  class="info-label"
+                  style="color: rgba(255, 255, 255, 0.45)"
+                >
+                  تاريخ الانتهاء
+                </div>
+                <div
+                  class="info-value"
+                  style="color: #fff"
+                  id="electionEndDisplay"
+                >
+                  {{ election['end_date'] }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two Column Layout -->
+          <div class="two-col">
+            <!-- Candidates Management -->
+            <div>
+              <div class="section-header animate-slide">
+                <h2>
+                  <i
+                    class="fas fa-users"
+                    style="color: var(--accent); margin-left: 8px"
+                  ></i>
+                  المرشحون
+                </h2>
+                <button
+                  class="btn btn-primary btn-sm"
+                  data-modal-open="addCandidateModal"
+                >
+                  <i class="fas fa-plus"></i> إضافة مرشح
+                </button>
+              </div>
+
+              <div id="candidatesList" class="candidates-list animate-fade">
+                <div class="empty-state">
+                  <div class="empty-icon">👤</div>
+                  <h3>جارٍ التحميل…</h3>
+                </div>
+              </div>
+            </div>
+
+            <!-- Election Actions Sidebar -->
+            <div>
+              <!-- Actions Card -->
+              <div class="card animate-slide" style="margin-bottom: 16px">
+                <div class="card-header">
+                  <h3>
+                    <i
+                      class="fas fa-tools"
+                      style="color: var(--accent); margin-left: 6px"
+                    ></i>
+                    إجراءات
+                  </h3>
+                </div>
+                <div
+                  class="card-body"
+                  style="display: flex; flex-direction: column; gap: 10px"
+                >
+                  <button
+                    class="btn btn-outline btn-block"
+                    onclick="Toast.info('قريباً — تعديل الانتخاب')"
+                  >
+                    <i class="fas fa-edit"></i> تعديل الانتخاب
+                  </button>
+                  <button
+                    class="btn btn-outline btn-block"
+                    onclick="Toast.info('قريباً — عرض النتائج')"
+                  >
+                    <i class="fas fa-chart-bar"></i> عرض النتائج
+                  </button>
+                  <button
+                    class="btn btn-outline btn-block"
+                    onclick="Toast.info('قريباً — تصدير البيانات')"
+                  >
+                    <i class="fas fa-download"></i> تصدير البيانات
+                  </button>
+                  <div class="divider" style="margin: 4px 0"></div>
+                  <button
+                    class="btn btn-danger btn-block"
+                    id="deleteElectionBtn"
+                  >
+                    <i class="fas fa-trash"></i> حذف الانتخاب
+                  </button>
+                </div>
+              </div>
+
+              <!-- Stats Card -->
+              <div class="card animate-slide">
+                <div class="card-header">
+                  <h3>
+                    <i
+                      class="fas fa-chart-pie"
+                      style="color: var(--primary-light); margin-left: 6px"
+                    ></i>
+                    إحصاءات
+                  </h3>
+                </div>
+                <div
+                  class="card-body"
+                  style="display: flex; flex-direction: column; gap: 14px"
+                >
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <span style="font-size: 0.85rem; color: var(--text-muted)"
+                      >عدد المرشحين</span
+                    >
+                    <span
+                      id="candidatesCountStat"
+                      style="font-weight: 700; color: var(--text-primary)"
+                      >—</span
+                    >
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <span style="font-size: 0.85rem; color: var(--text-muted)"
+                      >التصويتات</span
+                    >
+                    <span
+                      id="votesCountStat"
+                      style="font-weight: 700; color: var(--text-primary)"
+                      >—</span
+                    >
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                  >
+                    <span style="font-size: 0.85rem; color: var(--text-muted)"
+                      >نسبة المشاركة</span
+                    >
+                    <span
+                      id="participationStat"
+                      style="font-weight: 700; color: var(--text-primary)"
+                      >—</span
+                    >
+                  </div>
+                  <div style="margin-top: 4px">
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        font-size: 0.75rem;
+                        color: var(--text-muted);
+                        margin-bottom: 6px;
+                      "
+                    >
+                      <span>نسبة المشاركة</span>
+                      <span id="participationPct">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                      <div
+                        class="fill"
+                        id="participationBar"
+                        style="width: 0%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 20px">
+            <h3>المرشحين</h3>
+
+            {% if candidates %} {% for c in candidates %}
+            <div class="card" style="padding: 15px; margin-bottom: 10px">
+              <h4>{{ c['name'] }}</h4>
+              <p>{{ c['bio'] }}</p>
+            </div>
+            {% endfor %} {% else %}
+            <p style="color: gray">لا يوجد مرشحين حتى الآن</p>
+            {% endif %}
+          </div>
+          <div class="card" style="margin-top: 25px">
+            <div class="card-header">
+              <h3>نتائج التصويت</h3>
+            </div>
+
+            <div class="card-body">
+              {% if results %} {% for r in results %}
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 12px;
+                  padding: 12px;
+                  border: 1px solid var(--border);
+                  border-radius: 10px;
+                "
+              >
+                <div>
+                  <h4>{{ r['name'] }}</h4>
+                  <p>{{ r['bio'] }}</p>
+                </div>
+
+                <strong>{{ r['total_votes'] }} صوت</strong>
+              </div>
+              {% endfor %}
+
+              <div
+                style="
+                  margin-top: 15px;
+                  font-weight: 700;
+                  color: var(--success);
+                "
+              >
+                الفائز الحالي: {{ results[0]['name'] }}
+              </div>
+              {% else %}
+              <p>لا توجد نتائج حتى الآن.</p>
+              {% endif %}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Add Candidate Modal -->
+    <div class="modal-overlay" id="addCandidateModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>
+            <i
+              class="fas fa-user-plus"
+              style="color: var(--primary-light); margin-left: 8px"
+            ></i>
+            إضافة مرشح جديد
+          </h3>
+          <button class="modal-close" data-modal-close>✕</button>
+        </div>
+        <div class="modal-body">
+          <form id="addCandidateForm" novalidate>
+            <div class="form-group">
+              <label for="candidateName"
+                ><span class="required">*</span> اسم المرشح</label
+              >
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  id="candidateName"
+                  class="form-control"
+                  placeholder="الاسم الكامل"
+                  required
+                  maxlength="100"
+                />
+                <span class="input-icon"><i class="fas fa-user"></i></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="candidateDept">الكلية / القسم</label>
+              <div class="input-wrap">
+                <input
+                  type="text"
+                  id="candidateDept"
+                  class="form-control"
+                  placeholder="مثال: كلية الهندسة"
+                  maxlength="100"
+                />
+                <span class="input-icon"
+                  ><i class="fas fa-university"></i
+                ></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="candidateBio">نبذة مختصرة</label>
+              <textarea
+                id="candidateBio"
+                class="form-control"
+                rows="3"
+                placeholder="نبذة عن المرشح وبرنامجه الانتخابي…"
+                maxlength="300"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-modal-close>إلغاء</button>
+          <button type="submit" form="addCandidateForm" class="btn btn-primary">
+            <i class="fas fa-plus"></i> إضافة المرشح
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+    <script>
+      /* Delete election handler */
+      const delBtn = document.getElementById("deleteElectionBtn");
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          const id = new URLSearchParams(window.location.search).get("id");
+          confirmAction("حذف هذا الانتخاب نهائياً؟", async () => {
+            try {
+              await AdminAPI.deleteElection(id);
+              Toast.success("تم حذف الانتخاب");
+              setTimeout(() => {
+                window.location.href = "/admin/elections";
+              }, 1000);
+            } catch {
+              Toast.error("تعذّر الحذف");
+            }
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

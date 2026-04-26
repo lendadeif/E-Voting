@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة — نظام الانتخابات | جامعة دمياط</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .stat-card::before { background: var(--card-accent, var(--accent)); }
+    .quick-actions { display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px; }
+    .quick-action-btn {
+      background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);
+      padding:20px 16px;text-align:center;cursor:pointer;
+      transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:10px;
+    }
+    .quick-action-btn:hover { border-color:var(--primary-light);box-shadow:var(--shadow);transform:translateY(-2px); }
+    .quick-action-btn .qa-icon { width:44px;height:44px;border-radius:var(--radius-sm);
+      display:flex;align-items:center;justify-content:center;font-size:1.1rem; }
+    .quick-action-btn span { font-size:.85rem;font-weight:600;color:var(--text-secondary); }
+    .admin-badge { background:rgba(200,168,75,.15);color:var(--accent);border:1px solid rgba(200,168,75,.3);
+      font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:100px;display:inline-block;margin-bottom:8px; }
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sb-logo">
+        <img src="{{ url_for('static', filename='assets/images/du-logo.png') }}" alt="جامعة دمياط"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span class="initials" style="display:none;">جد</span>
+      </div>
+      <div class="sb-text"><h3>جامعة دمياط</h3><span>لوحة الإدارة</span></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">الإدارة</span>
+
+      <a href="/admin/dashboard" class="nav-item active" data-page="dashboard.html">
+        <span class="nav-icon"><i class="fas fa-chart-pie"></i></span> لوحة التحكم
+      </a>
+      <a href="/admin/elections" class="nav-item" data-page="elections.html">
+        <span class="nav-icon"><i class="fas fa-list-ul"></i></span> الانتخابات الحالية
+      </a>
+      <a href="/admin/create-election" class="nav-item" data-page="create-election.html">
+        <span class="nav-icon"><i class="fas fa-plus-circle"></i></span> إنشاء انتخاب
+      </a>
+
+      <span class="nav-section-label" style="margin-top:8px;">الإعدادات</span>
+      <a href="#" class="nav-item">
+        <span class="nav-icon"><i class="fas fa-cog"></i></span> الإعدادات
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));">
+          <span data-user-initial>أ</span>
+        </div>
+        <div class="user-info">
+          <div class="user-name" data-user-name>المسؤول</div>
+          <div class="user-role">مسؤول النظام</div>
+        </div>
+        <button class="logout-btn" data-action="logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title">
+          <h2>لوحة الإدارة</h2>
+          <p>نظام الانتخابات الإلكترونية — جامعة دمياط</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="/admin/create-election" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus"></i> انتخاب جديد
+        </a>
+        <div class="topbar-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></div>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- Page Header -->
+      <div class="page-header animate-slide">
+        <div>
+          <span class="admin-badge"><i class="fas fa-shield-alt"></i> وضع الإدارة</span>
+          <h1>مرحباً، <span data-user-name>المسؤول</span> 👋</h1>
+          <p>إليك نظرة عامة على نظام الانتخابات</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid animate-slide">
+        <div class="stat-card" style="--card-accent:var(--primary-light);">
+          <div class="stat-icon blue"><i class="fas fa-vote-yea"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-label">إجمالي الانتخابات</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--card-accent:var(--success);">
+          <div class="stat-icon green"><i class="fas fa-play-circle"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statActive">—</div>
+            <div class="stat-label">انتخابات نشطة</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--card-accent:var(--accent);">
+          <div class="stat-icon gold"><i class="fas fa-check-double"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statVotes">—</div>
+            <div class="stat-label">إجمالي التصويتات</div>
+          </div>
+        </div>
+        <div class="stat-card" style="--card-accent:var(--info);">
+          <div class="stat-icon" style="background:rgba(23,162,184,.1);color:var(--info);">
+            <i class="fas fa-user-graduate"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="statStudents">—</div>
+            <div class="stat-label">الطلاب المسجلون</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section-header">
+        <h2>إجراءات سريعة</h2>
+      </div>
+      <div class="quick-actions animate-slide">
+        <a href="/admin/create-election" class="quick-action-btn">
+          <div class="qa-icon" style="background:rgba(36,86,164,.1);color:var(--primary-light);">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <span>إنشاء انتخاب جديد</span>
+        </a>
+        <a href="/admin/elections" class="quick-action-btn">
+          <div class="qa-icon" style="background:rgba(40,167,69,.1);color:var(--success);">
+            <i class="fas fa-list-ul"></i>
+          </div>
+          <span>إدارة الانتخابات</span>
+        </a>
+        <a href="#" class="quick-action-btn" onclick="Toast.info('قريباً — إدارة الطلاب');return false;">
+          <div class="qa-icon" style="background:rgba(200,168,75,.1);color:var(--accent);">
+            <i class="fas fa-users"></i>
+          </div>
+          <span>إدارة الطلاب</span>
+        </a>
+        <a href="#" class="quick-action-btn" onclick="Toast.info('قريباً — التقارير');return false;">
+          <div class="qa-icon" style="background:rgba(23,162,184,.1);color:var(--info);">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <span>التقارير</span>
+        </a>
+      </div>
+
+      <!-- Recent Elections Table -->
+      <div class="card animate-slide">
+        <div class="card-header">
+          <h3><i class="fas fa-history" style="color:var(--accent);margin-left:8px;"></i> أحدث الانتخابات</h3>
+          <a href="/admin/elections" class="btn btn-outline btn-sm">عرض الكل</a>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>اسم الانتخاب</th>
+                  <th>تاريخ البدء</th>
+                  <th>تاريخ الانتهاء</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="recentElectionsBody">
+                <tr>
+                  <td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);font-size:.88rem;">
+                    <span style="animation:pulse 1.5s infinite;display:inline-block;">⏳ جارٍ التحميل…</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/admin.js') }}"></script>
+</body>
+</html>

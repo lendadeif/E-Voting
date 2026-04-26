@@ -1,0 +1,8 @@
+mediapipe
+opencv-python
+numpy
+ultralytics
+easyocr
+tf-keras
+pytesseract
+flask

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إدارة الانتخابات — نظام الانتخابات | جامعة دمياط</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='assets/css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .search-bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .search-bar .input-wrap {
+        flex: 1;
+      }
+      .filter-bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        padding: 7px 16px;
+        border-radius: 100px;
+        border: 1.5px solid var(--border);
+        background: #fff;
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "Cairo", sans-serif;
+      }
+      .filter-btn.active,
+      .filter-btn:hover {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+
+    <div class="app-shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="sb-logo">
+            <img
+              src="{{ url_for('static', filename='assets/images/du-logo.png') }}"
+              alt="جامعة دمياط"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="initials" style="display: none">جد</span>
+          </div>
+          <div class="sb-text">
+            <h3>جامعة دمياط</h3>
+            <span>لوحة الإدارة</span>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <span class="nav-section-label">الإدارة</span>
+          <a
+            href="/admin/dashboard"
+            class="nav-item"
+            data-page="/admin/dashboard"
+          >
+            <span class="nav-icon"><i class="fas fa-chart-pie"></i></span> لوحة
+            التحكم
+          </a>
+          <a
+            href="/admin/elections"
+            class="nav-item active"
+            data-page="/admin/elections"
+          >
+            <span class="nav-icon"><i class="fas fa-list-ul"></i></span>
+            الانتخابات الحالية
+          </a>
+          <a
+            href="/admin/create-election"
+            class="nav-item"
+            data-page="/admin/create-election"
+          >
+            <span class="nav-icon"><i class="fas fa-plus-circle"></i></span>
+            إنشاء انتخاب
+          </a>
+          <span class="nav-section-label" style="margin-top: 8px"
+            >الإعدادات</span
+          >
+          <a href="#" class="nav-item"
+            ><span class="nav-icon"><i class="fas fa-cog"></i></span>
+            الإعدادات</a
+          >
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <div
+              class="user-avatar"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  var(--accent),
+                  var(--accent-light)
+                );
+              "
+            >
+              <span data-user-initial>أ</span>
+            </div>
+            <div class="user-info">
+              <div class="user-name" data-user-name>المسؤول</div>
+              <div class="user-role">مسؤول النظام</div>
+            </div>
+            <button class="logout-btn" data-action="logout">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="main-content">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+              <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-title">
+              <h2>إدارة الانتخابات</h2>
+              <p>عرض وإدارة جميع الانتخابات</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <a href="/admin/create-election" class="btn btn-primary btn-sm">
+              <i class="fas fa-plus"></i> انتخاب جديد
+            </a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <!-- Breadcrumb -->
+          <div class="breadcrumb animate-fade">
+            <a href="/admin/dashboard"><i class="fas fa-home"></i> الرئيسية</a>
+            <span class="sep">/</span>
+            <span>الانتخابات</span>
+          </div>
+
+          <div class="page-header animate-slide">
+            <div>
+              <h1>جميع الانتخابات</h1>
+              <p>إدارة الانتخابات وإضافة أو حذف أو تعديل البيانات</p>
+            </div>
+          </div>
+
+          <!-- Search -->
+          <div class="search-bar animate-slide">
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="searchInput"
+                class="form-control"
+                placeholder="ابحث عن انتخاب بالاسم…"
+              />
+              <span class="input-icon"><i class="fas fa-search"></i></span>
+            </div>
+            <a href="/admin/create-election" class="btn btn-primary">
+              <i class="fas fa-plus"></i> إنشاء انتخاب
+            </a>
+          </div>
+
+          <!-- Filter -->
+          <div class="filter-bar">
+            <button class="filter-btn active">الكل</button>
+            <button class="filter-btn">نشطة</button>
+            <button class="filter-btn">قادمة</button>
+            <button class="filter-btn">منتهية</button>
+          </div>
+
+          <!-- Table Card -->
+          <div class="card animate-slide">
+            <div class="card-header">
+              <h3>
+                <i
+                  class="fas fa-list-ul"
+                  style="color: var(--accent); margin-left: 8px"
+                ></i>
+                قائمة الانتخابات
+              </h3>
+              <span
+                id="electionsCount"
+                style="font-size: 0.8rem; color: var(--text-muted)"
+              ></span>
+            </div>
+            <div class="card-body" style="padding: 0">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>اسم الانتخاب</th>
+                      <th>الوصف</th>
+                      <th>تاريخ البدء</th>
+                      <th>تاريخ الانتهاء</th>
+                      <th>الحالة</th>
+                      <th>المرشحون</th>
+                      <th>الإجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="electionsTableBody">
+                    {% if elections %} {% for election in elections %}
+                    <tr>
+                      <td>{{ loop.index }}</td>
+                      <td>{{ election['title'] }}</td>
+                      <td>
+                        {{ election['description'] if election['description']
+                        else '—' }}
+                      </td>
+                      <td>{{ election['start_date'] }}</td>
+                      <td>{{ election['end_date'] }}</td>
+                      <td>
+                        <span class="badge badge-active"
+                          >{{ election['status'] }}</span
+                        >
+                      </td>
+                      <td>3</td>
+                      <td>
+                        <a
+                          href="/admin/election-details?id={{ election['election_id'] }}"
+                          class="btn btn-outline btn-sm"
+                        >
+                          تفاصيل
+                        </a>
+                      </td>
+                    </tr>
+                    {% endfor %} {% else %}
+                    <tr>
+                      <td
+                        colspan="8"
+                        style="
+                          text-align: center;
+                          padding: 60px;
+                          color: var(--text-muted);
+                        "
+                      >
+                        <div class="empty-state">
+                          <div class="empty-icon">🗳️</div>
+                          <h3>لا توجد انتخابات حتى الآن</h3>
+                          <p>ابدأ بإنشاء انتخابك الأول من خلال الزر أعلاه.</p>
+                          <a
+                            href="/admin/create-election"
+                            class="btn btn-primary btn-sm"
+                            style="margin-top: 16px"
+                          >
+                            <i class="fas fa-plus"></i> إنشاء انتخاب
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endif %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/admin.js') }}"></script>
+    <script>
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".filter-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+    </script>
+  </body>
+</html>

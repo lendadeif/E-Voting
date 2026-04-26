@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول — نظام الانتخابات الإلكترونية | جامعة دمياط</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .form-control.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(220,53,69,.1); }
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .auth-bg-text {
+      position: absolute;
+      bottom: 30px; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,.2);
+      font-size: .78rem; white-space: nowrap;
+      letter-spacing: 1px;
+    }
+    .features-strip {
+      display: flex; gap: 28px; justify-content: center;
+      margin-top: 32px; flex-wrap: wrap;
+    }
+    .feature-item {
+      display: flex; align-items: center; gap: 8px;
+      color: rgba(255,255,255,.55);
+      font-size: .78rem;
+    }
+    .feature-item i { color: var(--accent); font-size: .85rem; }
+    .login-footer {
+      text-align: center; margin-top: 24px;
+      font-size: .78rem; color: var(--text-muted);
+    }
+    .university-seal {
+      position: absolute; top: 32px; right: 40px;
+      opacity: .12;
+      width: 120px;
+    }
+    .hint-text {
+      font-size:.72rem;color:var(--text-muted);margin-top:5px;
+    }
+  </style>
+</head>
+<body class="auth-page">
+
+  <!-- Decorative circles -->
+  <div style="position:absolute;width:400px;height:400px;border:1px solid rgba(255,255,255,.04);border-radius:50%;bottom:-100px;right:-100px;pointer-events:none;"></div>
+  <div style="position:absolute;width:250px;height:250px;border:1px solid rgba(200,168,75,.08);border-radius:50%;top:10%;left:5%;pointer-events:none;"></div>
+
+  <div class="auth-card">
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <div class="logo-wrap">
+          <img 
+          src="{{ url_for('static', filename='assets/images/du-logo.png') }}"
+          alt="شعار جامعة دمياط"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          />
+        <span class="logo-initials" style="display:none;">جد</span>
+      </div>
+      <h1>جامعة دمياط</h1>
+      <p>نظام الانتخابات الإلكترونية الذكي</p>
+    </div>
+
+    <!-- Divider -->
+    <div class="auth-divider">
+      <span></span>
+      <label>تسجيل الدخول إلى حسابك</label>
+      <span></span>
+    </div>
+
+    <!-- Error message -->
+    <div id="loginError" class="alert alert-danger" style="display:none;" role="alert">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="loginErrorText"></span>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="universityId">
+          <span class="required">*</span> البريد الإلكتروني
+        </label>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="universityId"
+            name="university_id"
+            class="form-control"
+            placeholder="name@mail.com"
+            autocomplete="username"
+            required
+            maxlength="20"
+            pattern="[A-Za-z0-9]+"
+          />
+          <span class="input-icon"><i class="fas fa-id-badge"></i></span>
+        </div>
+        <p class="hint-text"> name@mail.com</p>
+      </div>
+
+      <div class="form-group">
+        <label for="nationalId">
+          <span class="required">*</span> الرقم القومي
+        </label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="nationalId"
+            name="national_id"
+            class="form-control"
+            placeholder="••••••••••••••"
+            autocomplete="current-password"
+            required
+            maxlength="14"
+          />
+          <span class="input-icon"><i class="fas fa-fingerprint"></i></span>
+        </div>
+        <p class="hint-text">أدخل الرقم القومي المكوّن من 14 رقماً.</p>
+      </div>
+
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
+        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <i class="fas fa-lock" style="font-size:.8rem;margin-left:4px;"></i>
+      بياناتك محمية بالكامل — الدخول مقيّد بهويتك الجامعية
+    </div>
+  </div>
+
+  <!-- Features strip below card -->
+  <div class="auth-bg-text">
+    جامعة دمياط — كلية الحوسبة وتكنولوجيا المعلومات &nbsp;|&nbsp; E-Voting System v1.0
+  </div>
+
+  <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+  <script>
+    /* Override error display to use inner span */
+    const _origLogin = Auth.login.bind(Auth);
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      const errTxt = document.getElementById('loginErrorText');
+      errEl.style.display = 'none';
+
+      const uid = document.getElementById('universityId').value.trim();
+      const nid = document.getElementById('nationalId').value.trim();
+      const btn = document.getElementById('loginBtn');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> جارٍ التحقق من بياناتك…';
+
+      try {
+        const data = await Auth.login(uid, nid);
+        if (data.role === 'admin') {
+          window.location.href = '/admin/dashboard';
+        } else {
+          window.location.href = '/student/dashboard';
+        }
+      } catch (err) {
+        errTxt.textContent = err.message;
+        errEl.style.display = 'flex';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> تسجيل الدخول';
+      }
+    });
+  </script>
+</body>
+</html>

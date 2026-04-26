@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الانتخابات المتاحة — نظام الانتخابات | جامعة دمياط</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .search-bar {
+      display:flex;gap:10px;margin-bottom:24px;
+    }
+    .search-bar .input-wrap { flex:1; }
+    .filter-bar { display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap; }
+    .filter-btn { padding:7px 16px;border-radius:100px;border:1.5px solid var(--border);
+      background:#fff;color:var(--text-secondary);font-size:.82rem;font-weight:600;
+      cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif; }
+    .filter-btn.active,.filter-btn:hover { background:var(--primary);color:#fff;border-color:var(--primary); }
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sb-logo">
+        <img src="{{ url_for('static', filename='assets/images/du-logo.png') }}" alt="جامعة دمياط"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span class="initials" style="display:none;">جد</span>
+      </div>
+      <div class="sb-text">
+        <h3>جامعة دمياط</h3>
+        <span>بوابة الطالب</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">القائمة الرئيسية</span>
+      <a href="/student/dashboard" class="nav-item" data-page="/student/dashboard">
+        <span class="nav-icon"><i class="fas fa-th-large"></i></span> لوحة التحكم
+      </a>
+      <a href="/student/elections" class="nav-item active" data-page="/student/elections">
+        <span class="nav-icon"><i class="fas fa-vote-yea"></i></span> الانتخابات المتاحة
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar"><span data-user-initial>م</span></div>
+        <div class="user-info">
+          <div class="user-name" data-user-name>الطالب</div>
+          <div class="user-role">طالب</div>
+        </div>
+        <button class="logout-btn" data-action="logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title">
+          <h2>الانتخابات المتاحة</h2>
+          <p>جامعة دمياط — نظام الانتخابات الإلكترونية</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-btn"><i class="fas fa-bell"></i><span class="notif-dot"></span></div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb animate-fade">
+        <a href="/student/dashboard"><i class="fas fa-home"></i> الرئيسية</a>
+        <span class="sep">/</span>
+        <span>الانتخابات</span>
+      </div>
+
+      <!-- Page Header -->
+      <div class="page-header animate-slide">
+        <div>
+          <h1>الانتخابات المتاحة</h1>
+          <p>جميع الانتخابات التي يمكنك المشاركة فيها</p>
+        </div>
+      </div>
+
+      <!-- Search + Filters -->
+      <div class="search-bar animate-slide">
+        <div class="input-wrap">
+          <input type="text" id="searchInput" class="form-control"
+                 placeholder="ابحث عن انتخاب…" />
+          <span class="input-icon"><i class="fas fa-search"></i></span>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="active">نشطة</button>
+        <button class="filter-btn" data-filter="pending">قادمة</button>
+        <button class="filter-btn" data-filter="closed">منتهية</button>
+      </div>
+
+      <!-- Grid -->
+<div class="elections-grid" id="electionsGrid">
+  {% if elections %}
+    {% for election in elections %}
+      <div class="election-card">
+        <div class="election-card-header">
+          <span class="badge badge-active">{{ election['status'] }}</span>
+          <h3>{{ election['title'] }}</h3>
+        </div>
+
+        <div class="election-card-body">
+          <p>انتخاب متاح للطلاب</p>
+
+          <div class="election-meta">
+            <div class="meta-item">
+              <i class="fas fa-calendar-alt"></i>
+              <span>من {{ election['start_date'] }}</span>
+            </div>
+
+            <div class="meta-item">
+              <i class="fas fa-calendar-check"></i>
+              <span>إلى {{ election['end_date'] }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="election-card-footer">
+          <a href="/student/election-details?id={{ election['election_id'] }}" class="btn btn-primary btn-sm">
+            دخول التصويت
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🗳️</div>
+      <h3>لا توجد انتخابات</h3>
+      <p>لم يتم إضافة أي انتخابات بعد.</p>
+    </div>
+  {% endif %}
+</div>
+      <div id="emptyElections" style="display:none;">
+        <div class="empty-state">
+          <div class="empty-icon">🗳️</div>
+          <h3>لا توجد انتخابات</h3>
+          <p>لم يتم إضافة أي انتخابات بعد، يُرجى التحقق لاحقاً.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

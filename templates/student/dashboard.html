@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الطالب — نظام الانتخابات | جامعة دمياط</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    .spinner { display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);
+      border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .filter-bar { display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center; }
+    .filter-btn { padding:7px 16px;border-radius:100px;border:1.5px solid var(--border);
+      background:#fff;color:var(--text-secondary);font-size:.82rem;font-weight:600;
+      cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif; }
+    .filter-btn.active,.filter-btn:hover { background:var(--primary);color:#fff;border-color:var(--primary); }
+    .welcome-banner {
+      background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 60%,var(--primary-light) 100%);
+      border-radius:var(--radius);padding:28px 28px;margin-bottom:28px;
+      display:flex;align-items:center;justify-content:space-between;gap:20px;
+      position:relative;overflow:hidden;
+    }
+    .welcome-banner::after { content:'🗳';position:absolute;left:24px;top:50%;transform:translateY(-50%);
+      font-size:5rem;opacity:.07; }
+    .welcome-banner h2 { color:#fff;font-size:1.3rem;margin-bottom:6px; }
+    .welcome-banner p  { color:rgba(255,255,255,.65);font-size:.85rem; }
+    .welcome-badge { background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+      border-radius:var(--radius);padding:14px 20px;text-align:center;flex-shrink:0; }
+    .welcome-badge .num { font-size:2rem;font-weight:800;color:#fff; }
+    .welcome-badge .lbl { font-size:.72rem;color:rgba(255,255,255,.6);margin-top:2px; }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sb-logo">
+        <img src="{{ url_for('static', filename='assets/images/du-logo.png') }}" alt="جامعة دمياط"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span class="initials" style="display:none;">جد</span>
+      </div>
+      <div class="sb-text">
+        <h3>جامعة دمياط</h3>
+        <span>بوابة الطالب</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">القائمة الرئيسية</span>
+
+      <a href="/student/dashboard" class="nav-item active" data-page="/student/dashboard">
+        <span class="nav-icon"><i class="fas fa-th-large"></i></span>
+        لوحة التحكم
+      </a>
+      <a href="/student/elections" class="nav-item" data-page="/student/elections">
+        <span class="nav-icon"><i class="fas fa-vote-yea"></i></span>
+        الانتخابات المتاحة
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar"><span data-user-initial>م</span></div>
+        <div class="user-info">
+          <div class="user-name" data-user-name>الطالب</div>
+          <div class="user-role">طالب</div>
+        </div>
+        <button class="logout-btn" data-action="logout" title="تسجيل الخروج">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="topbar-title">
+          <h2>لوحة الطالب</h2>
+          <p>جامعة دمياط — نظام الانتخابات الإلكترونية</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-btn" title="الإشعارات">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot"></span>
+        </div>
+        <div class="topbar-btn" title="المساعدة">
+          <i class="fas fa-question-circle"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner animate-slide">
+        <div>
+          <h2>مرحباً، <span data-user-name>الطالب</span> 👋</h2>
+          <p>يمكنك المشاركة في الانتخابات المتاحة لك من هذه البوابة.</p>
+          <a href="/student/elections" class="btn btn-accent btn-sm" style="margin-top:14px;">
+            <i class="fas fa-vote-yea"></i> عرض الانتخابات
+          </a>
+        </div>
+        <div class="welcome-badge">
+          <div class="num" id="availableCount">—</div>
+          <div class="lbl">انتخابات متاحة</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid animate-slide">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-vote-yea"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statAvailable">—</div>
+            <div class="stat-label">انتخابات متاحة</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statVoted">—</div>
+            <div class="stat-label">صوّتت فيها</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statPending">—</div>
+            <div class="stat-label">انتخابات قادمة</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statClosed">—</div>
+            <div class="stat-label">انتخابات منتهية</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elections Section -->
+      <div class="section-header">
+        <h2><i class="fas fa-vote-yea" style="color:var(--accent);margin-left:8px;"></i> الانتخابات المتاحة</h2>
+        <a href="/student/elections" class="btn btn-outline btn-sm">عرض الكل</a>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="active">نشطة</button>
+        <button class="filter-btn" data-filter="pending">قادمة</button>
+        <button class="filter-btn" data-filter="closed">منتهية</button>
+      </div>
+
+      <!-- Elections Grid -->
+      <div class="elections-grid" id="electionsGrid"></div>
+
+      <!-- Empty state -->
+      <div id="emptyElections" style="display:none;">
+        <div class="empty-state">
+          <div class="empty-icon">🗳️</div>
+          <h3>لا توجد انتخابات متاحة حالياً</h3>
+          <p>ستظهر هنا الانتخابات التي تمت إضافتها من قِبل الإدارة.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/student.js') }}"></script>
+<script>
+  /* Filter buttons */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      /* TODO: filter cards by data-status when backend returns data */
+    });
+  });
+</script>
+</body>
+</html>

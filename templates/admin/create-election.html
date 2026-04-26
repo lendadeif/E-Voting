@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء انتخاب جديد — نظام الانتخابات | جامعة دمياط</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);
+      border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+    .form-control.error{border-color:var(--danger);box-shadow:0 0 0 3px rgba(220,53,69,.1);}
+    .form-card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:var(--shadow-sm);overflow:hidden;max-width:760px; }
+    .form-card-header {
+      padding:24px 28px;
+      background:linear-gradient(135deg,var(--primary-dark),var(--primary));
+      position:relative;overflow:hidden;
+    }
+    .form-card-header::after{content:'🗳';position:absolute;left:24px;top:50%;transform:translateY(-50%);
+      font-size:4rem;opacity:.07;}
+    .form-card-header h2{color:#fff;font-size:1.2rem;}
+    .form-card-header p {color:rgba(255,255,255,.6);font-size:.82rem;margin-top:4px;}
+    .form-card-body{padding:28px;}
+    .form-section-title{
+      font-size:.78rem;font-weight:700;color:var(--text-muted);
+      letter-spacing:1px;text-transform:uppercase;
+      margin-bottom:16px;padding-bottom:8px;
+      border-bottom:1px solid var(--border);
+    }
+    .char-count{font-size:.72rem;color:var(--text-muted);text-align:left;margin-top:4px;}
+    .tips-box {
+      background:rgba(200,168,75,.07);border:1px solid rgba(200,168,75,.2);
+      border-radius:var(--radius-sm);padding:16px 18px;margin-top:28px;
+    }
+    .tips-box h4{font-size:.85rem;color:var(--accent);margin-bottom:8px;}
+    .tips-box ul{padding-right:18px;}
+    .tips-box li{font-size:.8rem;color:var(--text-secondary);margin-bottom:4px;list-style:disc;}
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sb-logo">
+        <img src="{{ url_for('static', filename='assets/images/du-logo.png') }}" alt="جامعة دمياط"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+         <span class="logo-initials" style="display:none;">جد</span>
+      </div>
+      <div class="sb-text"><h3>جامعة دمياط</h3><span>لوحة الإدارة</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">الإدارة</span>
+      <a href="/admin/dashboard" class="nav-item"><span class="nav-icon"><i class="fas fa-chart-pie"></i></span> لوحة التحكم</a>
+      <a href="/admin/elections" class="nav-item"><span class="nav-icon"><i class="fas fa-list-ul"></i></span> الانتخابات الحالية</a>
+      <a href="/admin/create-election" class="nav-item active" data-page="create-election.html">
+        <span class="nav-icon"><i class="fas fa-plus-circle"></i></span> إنشاء انتخاب
+      </a>
+      <span class="nav-section-label" style="margin-top:8px;">الإعدادات</span>
+      <a href="#" class="nav-item"><span class="nav-icon"><i class="fas fa-cog"></i></span> الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));">
+          <span data-user-initial>أ</span>
+        </div>
+        <div class="user-info">
+          <div class="user-name" data-user-name>المسؤول</div>
+          <div class="user-role">مسؤول النظام</div>
+        </div>
+        <button class="logout-btn" data-action="logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <div class="topbar-title">
+          <h2>إنشاء انتخاب جديد</h2>
+          <p>أضف انتخاباً جديداً للنظام</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="/admin/elections" class="btn btn-outline btn-sm">
+          <i class="fas fa-arrow-right"></i> العودة للقائمة
+        </a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb animate-fade">
+        <a href="/admin/dashboard"><i class="fas fa-home"></i> الرئيسية</a>
+        <span class="sep">/</span>
+        <a href="/admin/elections">الانتخابات</a>
+        <span class="sep">/</span>
+        <span>إنشاء انتخاب</span>
+      </div>
+
+      <div class="page-header animate-slide">
+        <div>
+          <h1>إنشاء انتخاب جديد</h1>
+          <p>أدخل معلومات الانتخاب أدناه — ستتمكن من إضافة المرشحين بعد الإنشاء</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;" class="animate-slide">
+
+        <!-- Form Card -->
+        <div class="form-card">
+          <div class="form-card-header">
+            <h2><i class="fas fa-plus-circle" style="margin-left:8px;"></i> بيانات الانتخاب</h2>
+            <p>جميع الحقول المعلّمة بـ (*) مطلوبة</p>
+          </div>
+
+          <div class="form-card-body">
+            <form id="createElectionForm" method="POST" action="/admin/create-election" novalidate>
+
+              <!-- Basic Info -->
+              <div class="form-section-title">المعلومات الأساسية</div>
+
+              <div class="form-group">
+                <label for="electionTitle"><span class="required">*</span> اسم الانتخاب</label>
+                <div class="input-wrap">
+                  <input type="text" id="electionTitle" name="title" class="form-control"
+                         placeholder="مثال: انتخابات اتحاد طلاب 2025"
+                         required maxlength="120" />
+                  <span class="input-icon"><i class="fas fa-heading"></i></span>
+                </div>
+                <div class="char-count"><span id="titleCount">0</span>/120</div>
+              </div>
+
+              <div class="form-group">
+                <label for="electionDesc"><span class="required">*</span> وصف الانتخاب</label>
+                <textarea id="electionDesc" name="description" class="form-control"
+                          placeholder="اكتب وصفاً مختصراً للانتخاب وأهدافه…"
+                          required maxlength="500" rows="4"></textarea>
+                <div class="char-count"><span id="descCount">0</span>/500</div>
+              </div>
+
+              <!-- Dates -->
+              <div class="form-section-title" style="margin-top:24px;">الفترة الزمنية</div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="startDate"><span class="required">*</span> تاريخ البدء</label>
+                  <div class="input-wrap">
+                    <input type="datetime-local" id="startDate" name="start_date"
+                           class="form-control" required />
+                    <span class="input-icon"><i class="fas fa-calendar-alt"></i></span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="endDate"><span class="required">*</span> تاريخ الانتهاء</label>
+                  <div class="input-wrap">
+                    <input type="datetime-local" id="endDate" name="end_date"
+                           class="form-control" required />
+                    <span class="input-icon"><i class="fas fa-calendar-check"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="divider"></div>
+              <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;">
+                <a href="/admin/elections" class="btn btn-outline">إلغاء</a>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-plus-circle"></i> إنشاء الانتخاب
+                </button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- Tips Sidebar -->
+        <div>
+          <div class="card animate-slide" style="margin-bottom:16px;">
+            <div class="card-header"><h3><i class="fas fa-lightbulb" style="color:var(--accent);margin-left:6px;"></i> نصائح</h3></div>
+            <div class="card-body">
+              <div class="tips-box" style="margin:0;border:none;background:none;padding:0;">
+                <ul style="padding-right:16px;">
+                  <li>اختر اسماً واضحاً ومميزاً للانتخاب</li>
+                  <li>حدد فترة زمنية كافية (لا تقل عن 24 ساعة)</li>
+                  <li>بعد الإنشاء يمكنك إضافة المرشحين</li>
+                  <li>يمكن تعديل الانتخاب قبل بدء فترته</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card animate-slide">
+            <div class="card-header"><h3><i class="fas fa-info-circle" style="color:var(--primary-light);margin-left:6px;"></i> الخطوات</h3></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;
+                    display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;">1</div>
+                  <div>
+                    <div style="font-size:.85rem;font-weight:600;color:var(--text-primary);">إنشاء الانتخاب</div>
+                    <div style="font-size:.75rem;color:var(--text-muted);">أدخل البيانات الأساسية</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--text-muted);
+                    display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;">2</div>
+                  <div>
+                    <div style="font-size:.85rem;font-weight:600;color:var(--text-secondary);">إضافة المرشحين</div>
+                    <div style="font-size:.75rem;color:var(--text-muted);">أضف المرشحين وبياناتهم</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--text-muted);
+                    display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;flex-shrink:0;">3</div>
+                  <div>
+                    <div style="font-size:.85rem;font-weight:600;color:var(--text-secondary);">تفعيل الانتخاب</div>
+                    <div style="font-size:.75rem;color:var(--text-muted);">يبدأ تلقائياً في التاريخ المحدد</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/admin.js') }}"></script>
+<script>
+  /* Char counters */
+  function initCharCount(inputId, countId) {
+    const inp = document.getElementById(inputId);
+    const cnt = document.getElementById(countId);
+    if (!inp || !cnt) return;
+    inp.addEventListener('input', () => { cnt.textContent = inp.value.length; });
+  }
+  initCharCount('electionTitle', 'titleCount');
+  initCharCount('electionDesc', 'descCount');
+
+  /* Set min date to now */
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const nowStr = now.toISOString().slice(0,16);
+  document.getElementById('startDate').min = nowStr;
+  document.getElementById('endDate').min = nowStr;
+</script>
+</body>
+</html>
